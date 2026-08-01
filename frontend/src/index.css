@@ -1,0 +1,294 @@
+/* =========================================================================
+   THEME: "Screening Room"
+   Für: Dubbing/Sync Party-Game (Lobby-basiert)
+
+   Idee dahinter:
+   - Dunkler Raum wie ein Kino/Tonstudio, kein neutrales App-Grau
+   - Rot = "Tally Light" (die rote LED an Kameras, die Aufnahme signalisiert)
+     -> wird NUR für Recording/Live-States verwendet, nicht als generischer
+        Primärbutton-Farbe, damit die Bedeutung "es wird aufgenommen" klar bleibt
+   - Gold = Clapperboard/Filmrolle -> für Erfolg, Lobby-Codes, Host-Kennzeichnung
+   - Perforationsrand (Filmstreifen-Löcher) als wiederkehrendes Trennelement
+   - Mono-Font für alles "technische": Lobby-Codes, Timecodes, Spieler-IDs
+   ========================================================================= */
+
+@import "tailwindcss";
+
+@theme {
+  /* -------------------- Farben -------------------- */
+  --color-bg: #0b0b0f;              /* Screening Room Hintergrund */
+  --color-bg-elevated: #16151c;     /* Cards, Panels */
+  --color-bg-inset: #1f1e27;        /* Inputs, vertiefte Flächen */
+
+  --color-line: #2a2830;            /* Trennlinien, Perforation */
+  --color-line-strong: #3a3844;
+
+  --color-text: #f5f1e8;            /* warmes Off-White, wie Filmpapier */
+  --color-text-muted: #9c97a8;
+  --color-text-faint: #625d6e;
+
+  --color-rec: #ff3355;             /* Tally Light Rot – NUR Recording/Live */
+  --color-rec-dim: #7a1626;
+
+  --color-gold: #f2b705;            /* Clapperboard/Reel Gold – Erfolg, Codes, Host */
+  --color-gold-dim: #6b520a;
+
+  --color-take-ok: #4fd48a;         /* grün nur für "Take angenommen" */
+  --color-take-retry: #f2994a;      /* amber für "nochmal versuchen" */
+
+  /* -------------------- Typografie -------------------- */
+  /* Display: kondensierte Plakat-Schrift für Titel/große Zahlen (Timer, Lobby-Code) */
+  --font-display: "Bebas Neue", "Anton", sans-serif;
+  /* Body: ruhige, gut lesbare Sans für UI-Text */
+  --font-body: "Inter", "Public Sans", system-ui, sans-serif;
+  /* Mono: Timecodes, Lobby-Codes, Player-IDs, alles "technische" */
+  --font-mono: "JetBrains Mono", "IBM Plex Mono", monospace;
+
+  /* -------------------- Radien / Sonstiges -------------------- */
+  --radius-panel: 0.75rem;
+  --radius-chip: 0.5rem;
+
+  --shadow-panel: 0 8px 30px -8px rgb(0 0 0 / 0.6);
+  --shadow-rec-glow: 0 0 0 3px rgb(255 51 85 / 0.25), 0 0 20px -4px rgb(255 51 85 / 0.6);
+}
+
+/* =========================================================================
+   BASE
+   ========================================================================= */
+
+@layer base {
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    background-image:
+      radial-gradient(ellipse at top, rgb(255 255 255 / 0.04), transparent 60%);
+  }
+
+  /* Sichtbarer Fokus-Ring überall – auch im dunklen Theme nicht vergessen */
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-bg);
+  }
+}
+
+/* =========================================================================
+   SIGNATURE ELEMENT: Filmstreifen-Perforation
+   Trennt Lobby-Bereiche wie eine echte Filmrolle statt einer schnöden <hr>
+   ========================================================================= */
+
+@layer components {
+  .film-divider {
+    height: 1.5rem;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        var(--color-line-strong) 0 6px,
+        transparent 6px 18px
+      );
+    background-position: center;
+    background-repeat: repeat-x;
+    background-size: 18px 6px;
+    opacity: 0.6;
+    margin-block: 1rem;
+  }
+
+  /* -------------------- Panels / Cards -------------------- */
+
+  .panel {
+    background-color: var(--color-bg-elevated);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-panel);
+  }
+
+  /* -------------------- Lobby Code -------------------- */
+
+  .lobby-code {
+    font-family: var(--font-mono);
+    font-size: 1.75rem;
+    letter-spacing: 0.3em;
+    color: var(--color-gold);
+    background-color: var(--color-bg-inset);
+    border: 1px dashed var(--color-gold-dim);
+    border-radius: var(--radius-chip);
+    padding: 0.5rem 1rem;
+    text-transform: uppercase;
+  }
+
+  /* -------------------- Player Chip -------------------- */
+
+  .player-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    background-color: var(--color-bg-inset);
+    border: 1px solid var(--color-line);
+    border-radius: 9999px;
+    padding: 0.375rem 0.875rem;
+  }
+
+  .player-chip.is-host {
+    border-color: var(--color-gold-dim);
+  }
+
+  .player-chip.is-host::before {
+    content: "★";
+    color: var(--color-gold);
+    font-size: 0.75rem;
+  }
+
+  /* -------------------- Tally Light / Recording Indicator -------------------- */
+  /* Nutzen für: "Spieler nimmt gerade auf" Status im Lobby-/Dubbing-Screen */
+
+  .rec-dot {
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 9999px;
+    background-color: var(--color-rec);
+    box-shadow: var(--shadow-rec-glow);
+    animation: rec-pulse 1.4s ease-in-out infinite;
+  }
+
+  @keyframes rec-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  /* -------------------- Waveform (Platzhalter für Segment-Anzeige) -------------------- */
+
+  .waveform {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 2rem;
+  }
+
+  .waveform-bar {
+    width: 3px;
+    background-color: var(--color-text-faint);
+    border-radius: 2px;
+  }
+
+  .waveform-bar.is-active {
+    background-color: var(--color-rec);
+  }
+
+  /* -------------------- Buttons -------------------- */
+
+  .btn {
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-weight: 600;
+    border-radius: var(--radius-chip);
+    padding: 0.625rem 1.25rem;
+    transition: transform 0.1s ease, filter 0.15s ease;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-primary {
+    background-color: var(--color-gold);
+    color: var(--color-bg);
+  }
+
+  .btn-primary:hover {
+    filter: brightness(1.1);
+  }
+
+  .btn-secondary {
+    background-color: transparent;
+    color: var(--color-text);
+    border: 1px solid var(--color-line-strong);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--color-text-faint);
+  }
+
+  .btn-rec {
+    background-color: var(--color-rec);
+    color: var(--color-text);
+  }
+
+  .btn-rec:hover {
+    filter: brightness(1.1);
+  }
+
+  /* -------------------- Input -------------------- */
+  /* z.B. Name eingeben, Lobby-Code eintippen zum Beitreten */
+
+  .input {
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    color: var(--color-text);
+    background-color: var(--color-bg-inset);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-chip);
+    padding: 0.625rem 0.875rem;
+    width: 100%;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .input::placeholder {
+    color: var(--color-text-faint);
+  }
+
+  .input:hover {
+    border-color: var(--color-text-faint);
+  }
+
+  .input:focus {
+    outline: none;
+    border-color: var(--color-gold);
+    box-shadow: 0 0 0 3px rgb(242 183 5 / 0.2);
+  }
+
+  .input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .input.has-error {
+    border-color: var(--color-rec);
+  }
+
+  .input.has-error:focus {
+    box-shadow: 0 0 0 3px rgb(255 51 85 / 0.2);
+  }
+
+  .input-code {
+    font-family: var(--font-mono);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  /* -------------------- Timer / Timecode -------------------- */
+
+  .timecode {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* -------------------- Titel -------------------- */
+
+  .display-title {
+    font-family: var(--font-display);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--color-text);
+  }
+}
